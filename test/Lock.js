@@ -75,4 +75,21 @@ describe("AcademicValidator", function () {
       "Certificate index out of bounds"
     );
   });
+
+  it("rotates institution authority safely", async function () {
+    const { validator, institution, student, successor } = await deployValidator();
+
+    await expect(validator.transferInstitution(successor.address))
+      .to.emit(validator, "InstitutionTransferred")
+      .withArgs(institution.address, successor.address);
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "CS", "old-key")
+    ).to.be.revertedWith("Only institution can perform this action");
+    await validator.connect(successor).issueCertificate(student.address, "Ada", "CS", "new-key");
+    expect(await validator.getCertificateCount(student.address)).to.equal(1);
+
+    await expect(
+      validator.connect(successor).transferInstitution(ethers.constants.AddressZero)
+    ).to.be.revertedWith("New institution is required");
+  });
 });

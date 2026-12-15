@@ -28,6 +28,7 @@ contract AcademicValidator {
         string ipfsCID,
         uint256 timestamp
     );
+    event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
 
     modifier onlyInstitution() {
         require(msg.sender == institution, "Only institution can perform this action");
@@ -36,6 +37,13 @@ contract AcademicValidator {
 
     constructor() {
         institution = msg.sender;
+    }
+
+    function transferInstitution(address newInstitution) external onlyInstitution {
+        require(newInstitution != address(0), "New institution is required");
+        address previousInstitution = institution;
+        institution = newInstitution;
+        emit InstitutionTransferred(previousInstitution, newInstitution);
     }
 
     /**
