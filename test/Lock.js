@@ -64,4 +64,15 @@ describe("AcademicValidator", function () {
       validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof")
     ).to.be.revertedWith("Certificate already issued");
   });
+
+  it("supports bounded certificate lookup", async function () {
+    const { validator, student } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
+
+    const certificate = await validator.getCertificate(student.address, 0);
+    expect(certificate.ipfsCID).to.equal("bafy-proof");
+    await expect(validator.getCertificate(student.address, 1)).to.be.revertedWith(
+      "Certificate index out of bounds"
+    );
+  });
 });

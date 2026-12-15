@@ -85,6 +85,15 @@ contract AcademicValidator {
         return certificates[student].length;
     }
 
+    function getCertificate(address student, uint256 index)
+        external
+        view
+        returns (Certificate memory)
+    {
+        require(index < certificates[student].length, "Certificate index out of bounds");
+        return certificates[student][index];
+    }
+
     function isCertificateIssued(address student, string calldata ipfsCID)
         external
         view
