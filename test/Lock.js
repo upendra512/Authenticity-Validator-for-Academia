@@ -54,4 +54,14 @@ describe("AcademicValidator", function () {
       validator.issueCertificate(student.address, "Ada", "CS", "")
     ).to.be.revertedWith("IPFS CID is required");
   });
+
+  it("prevents duplicate certificate records", async function () {
+    const { validator, student } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
+
+    expect(await validator.isCertificateIssued(student.address, "bafy-proof")).to.equal(true);
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof")
+    ).to.be.revertedWith("Certificate already issued");
+  });
 });

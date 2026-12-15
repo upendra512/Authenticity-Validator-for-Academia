@@ -18,6 +18,7 @@ contract AcademicValidator {
 
     // address => list of issued certificates
     mapping(address => Certificate[]) private certificates;
+    mapping(bytes32 => bool) private issuedCertificateIds;
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
@@ -51,6 +52,10 @@ contract AcademicValidator {
         require(bytes(course).length != 0, "Course is required");
         require(bytes(ipfsCID).length != 0, "IPFS CID is required");
 
+        bytes32 certificateId = keccak256(abi.encode(student, ipfsCID));
+        require(!issuedCertificateIds[certificateId], "Certificate already issued");
+        issuedCertificateIds[certificateId] = true;
+
         Certificate memory cert = Certificate({
             studentName: studentName,
             course: course,
@@ -78,5 +83,13 @@ contract AcademicValidator {
      */
     function getCertificateCount(address student) external view returns (uint256) {
         return certificates[student].length;
+    }
+
+    function isCertificateIssued(address student, string calldata ipfsCID)
+        external
+        view
+        returns (bool)
+    {
+        return issuedCertificateIds[keccak256(abi.encode(student, ipfsCID))];
     }
 }
