@@ -1,0 +1,40 @@
+const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("AcademicValidator", function () {
+  async function deployValidator() {
+    const [institution, student, outsider, successor] = await ethers.getSigners();
+    const factory = await ethers.getContractFactory("AcademicValidator");
+    const validator = await factory.deploy();
+    await validator.deployed();
+    return { validator, institution, student, outsider, successor };
+  }
+
+  it("records and returns certificates issued by the institution", async function () {
+    const { validator, student } = await deployValidator();
+
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "Computer Science", "bafy-proof")
+    ).to.emit(validator, "CertificateIssued");
+
+    expect(await validator.getCertificateCount(student.address)).to.equal(1);
+    const certificates = await validator.getCertificates(student.address);
+    expect(certificates[0].studentName).to.equal("Ada");
+    expect(certificates[0].course).to.equal("Computer Science");
+    expect(certificates[0].ipfsCID).to.equal("bafy-proof");
+    expect(certificates[0].timestamp).to.be.gt(0);
+  });
+
+  it("rejects issuance from non-institution accounts", async function () {
+    const { validator, student, outsider } = await deployValidator();
+
+    await expect(
+      validator.connect(outsider).issueCertificate(
+        student.address,
+        "Ada",
+        "Computer Science",
+        "bafy-proof"
+      )
+    ).to.be.revertedWith("Only institution can perform this action");
+  });
+});
