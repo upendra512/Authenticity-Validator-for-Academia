@@ -46,6 +46,11 @@ contract AcademicValidator {
         string memory course,
         string memory ipfsCID
     ) external onlyInstitution {
+        require(student != address(0), "Student address is required");
+        require(bytes(studentName).length != 0, "Student name is required");
+        require(bytes(course).length != 0, "Course is required");
+        require(bytes(ipfsCID).length != 0, "IPFS CID is required");
+
         Certificate memory cert = Certificate({
             studentName: studentName,
             course: course,

@@ -37,4 +37,21 @@ describe("AcademicValidator", function () {
       )
     ).to.be.revertedWith("Only institution can perform this action");
   });
+
+  it("rejects incomplete certificate data", async function () {
+    const { validator, student } = await deployValidator();
+
+    await expect(
+      validator.issueCertificate(ethers.constants.AddressZero, "Ada", "CS", "cid")
+    ).to.be.revertedWith("Student address is required");
+    await expect(
+      validator.issueCertificate(student.address, "", "CS", "cid")
+    ).to.be.revertedWith("Student name is required");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "", "cid")
+    ).to.be.revertedWith("Course is required");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "CS", "")
+    ).to.be.revertedWith("IPFS CID is required");
+  });
 });
