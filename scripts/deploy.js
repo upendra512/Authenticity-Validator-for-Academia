@@ -1,11 +1,11 @@
 const hre = require("hardhat");
 
 async function main() {
-  const Project = await hre.ethers.getContractFactory("Project");
-  const project = await Project.deploy();
+  const AcademicValidator = await hre.ethers.getContractFactory("AcademicValidator");
+  const validator = await AcademicValidator.deploy();
 
-  await project.waitForDeployment();
-  console.log("✅ Contract deployed to:", await project.getAddress());
+  await validator.deployed();
+  console.log("AcademicValidator deployed to:", validator.address);
 }
 
 main().catch((error) => {
