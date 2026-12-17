@@ -134,16 +134,24 @@ describe("AcademicValidator", function () {
   });
 
   it("rotates institution authority safely", async function () {
-    const { validator, institution, student, successor } = await deployValidator();
+    const { validator, institution, student, outsider, successor } = await deployValidator();
 
     await expect(validator.transferInstitution(successor.address))
+      .to.emit(validator, "InstitutionTransferRequested")
+      .withArgs(institution.address, successor.address);
+    await validator.issueCertificate(student.address, "Ada", "CS", "old-key");
+    await expect(
+      validator.connect(outsider).acceptInstitutionTransfer()
+    ).to.be.revertedWith("Only pending institution can accept");
+    await expect(validator.connect(successor).acceptInstitutionTransfer())
       .to.emit(validator, "InstitutionTransferred")
       .withArgs(institution.address, successor.address);
     await expect(
-      validator.issueCertificate(student.address, "Ada", "CS", "old-key")
+      validator.issueCertificate(student.address, "Ada", "CS", "retired-key")
     ).to.be.revertedWith("Only institution can perform this action");
     await validator.connect(successor).issueCertificate(student.address, "Ada", "CS", "new-key");
-    expect(await validator.getCertificateCount(student.address)).to.equal(1);
+    expect(await validator.getCertificateCount(student.address)).to.equal(2);
+    expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
 
     await expect(
       validator.connect(successor).transferInstitution(ethers.constants.AddressZero)

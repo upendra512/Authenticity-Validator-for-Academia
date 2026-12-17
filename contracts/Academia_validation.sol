@@ -11,6 +11,7 @@ contract AcademicValidator {
     uint256 public constant MAX_COURSE_LENGTH = 256;
     uint256 public constant MAX_IPFS_CID_LENGTH = 128;
     address public institution; // owner (college)
+    address public pendingInstitution;
 
     struct Certificate {
         string studentName;
@@ -33,6 +34,7 @@ contract AcademicValidator {
         uint256 timestamp
     );
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
+    event InstitutionTransferRequested(address indexed currentInstitution, address indexed pendingInstitution);
     event CertificateRevoked(bytes32 indexed certificateId, address indexed student, string ipfsCID);
 
     modifier onlyInstitution() {
@@ -46,9 +48,17 @@ contract AcademicValidator {
 
     function transferInstitution(address newInstitution) external onlyInstitution {
         require(newInstitution != address(0), "New institution is required");
+        require(newInstitution != institution, "Institution is already active");
+        pendingInstitution = newInstitution;
+        emit InstitutionTransferRequested(institution, newInstitution);
+    }
+
+    function acceptInstitutionTransfer() external {
+        require(msg.sender == pendingInstitution, "Only pending institution can accept");
         address previousInstitution = institution;
-        institution = newInstitution;
-        emit InstitutionTransferred(previousInstitution, newInstitution);
+        institution = pendingInstitution;
+        pendingInstitution = address(0);
+        emit InstitutionTransferred(previousInstitution, institution);
     }
 
     /**
