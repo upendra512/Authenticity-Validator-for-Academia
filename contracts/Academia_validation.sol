@@ -110,6 +110,22 @@ contract AcademicValidator {
         return certificates[student][index];
     }
 
+    function getCertificatesPage(address student, uint256 offset, uint256 limit)
+        external
+        view
+        returns (Certificate[] memory page)
+    {
+        require(limit > 0 && limit <= 100, "Page limit must be between 1 and 100");
+        uint256 count = certificates[student].length;
+        require(offset <= count, "Page offset out of bounds");
+        uint256 end = offset + limit;
+        if (end > count) end = count;
+        page = new Certificate[](end - offset);
+        for (uint256 index = offset; index < end; index++) {
+            page[index - offset] = certificates[student][index];
+        }
+    }
+
     function isCertificateIssued(address student, string calldata ipfsCID)
         external
         view

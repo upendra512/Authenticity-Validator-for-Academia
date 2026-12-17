@@ -117,6 +117,22 @@ describe("AcademicValidator", function () {
     );
   });
 
+  it("paginates certificate history with bounded page sizes", async function () {
+    const { validator, student } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "cid-1");
+    await validator.issueCertificate(student.address, "Ada", "Math", "cid-2");
+    await validator.issueCertificate(student.address, "Ada", "Physics", "cid-3");
+
+    const page = await validator.getCertificatesPage(student.address, 1, 2);
+    expect(page.map((certificate) => certificate.ipfsCID)).to.deep.equal(["cid-2", "cid-3"]);
+    await expect(validator.getCertificatesPage(student.address, 0, 0)).to.be.revertedWith(
+      "Page limit must be between 1 and 100"
+    );
+    await expect(validator.getCertificatesPage(student.address, 4, 1)).to.be.revertedWith(
+      "Page offset out of bounds"
+    );
+  });
+
   it("rotates institution authority safely", async function () {
     const { validator, institution, student, successor } = await deployValidator();
 
