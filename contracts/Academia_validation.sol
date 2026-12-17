@@ -7,6 +7,9 @@ pragma solidity ^0.8.20;
  * Institutions can issue verifiable certificates stored immutably on Core Blockchain.
  */
 contract AcademicValidator {
+    uint256 public constant MAX_STUDENT_NAME_LENGTH = 128;
+    uint256 public constant MAX_COURSE_LENGTH = 256;
+    uint256 public constant MAX_IPFS_CID_LENGTH = 128;
     address public institution; // owner (college)
 
     struct Certificate {
@@ -59,6 +62,9 @@ contract AcademicValidator {
         require(bytes(studentName).length != 0, "Student name is required");
         require(bytes(course).length != 0, "Course is required");
         require(bytes(ipfsCID).length != 0, "IPFS CID is required");
+        require(bytes(studentName).length <= MAX_STUDENT_NAME_LENGTH, "Student name is too long");
+        require(bytes(course).length <= MAX_COURSE_LENGTH, "Course is too long");
+        require(bytes(ipfsCID).length <= MAX_IPFS_CID_LENGTH, "IPFS CID is too long");
 
         bytes32 certificateId = keccak256(abi.encode(student, ipfsCID));
         require(!issuedCertificateIds[certificateId], "Certificate already issued");

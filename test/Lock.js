@@ -55,6 +55,19 @@ describe("AcademicValidator", function () {
     ).to.be.revertedWith("IPFS CID is required");
   });
 
+  it("rejects oversized certificate metadata", async function () {
+    const { validator, student } = await deployValidator();
+    await expect(
+      validator.issueCertificate(student.address, "A".repeat(129), "CS", "cid")
+    ).to.be.revertedWith("Student name is too long");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "C".repeat(257), "cid")
+    ).to.be.revertedWith("Course is too long");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "CS", "c".repeat(129))
+    ).to.be.revertedWith("IPFS CID is too long");
+  });
+
   it("prevents duplicate certificate records", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
