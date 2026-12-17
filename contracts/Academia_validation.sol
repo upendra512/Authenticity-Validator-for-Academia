@@ -22,6 +22,7 @@ contract AcademicValidator {
     // address => list of issued certificates
     mapping(address => Certificate[]) private certificates;
     mapping(bytes32 => bool) private issuedCertificateIds;
+    mapping(bytes32 => bool) private revokedCertificateIds;
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
@@ -32,6 +33,7 @@ contract AcademicValidator {
         uint256 timestamp
     );
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
+    event CertificateRevoked(bytes32 indexed certificateId, address indexed student, string ipfsCID);
 
     modifier onlyInstitution() {
         require(msg.sender == institution, "Only institution can perform this action");
@@ -122,5 +124,22 @@ contract AcademicValidator {
         returns (bytes32)
     {
         return keccak256(abi.encode(student, ipfsCID));
+    }
+
+    function revokeCertificate(address student, string calldata ipfsCID) external onlyInstitution {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        require(issuedCertificateIds[certificateId], "Certificate is not issued");
+        require(!revokedCertificateIds[certificateId], "Certificate is already revoked");
+        revokedCertificateIds[certificateId] = true;
+        emit CertificateRevoked(certificateId, student, ipfsCID);
+    }
+
+    function isCertificateValid(address student, string calldata ipfsCID)
+        external
+        view
+        returns (bool)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        return issuedCertificateIds[certificateId] && !revokedCertificateIds[certificateId];
     }
 }

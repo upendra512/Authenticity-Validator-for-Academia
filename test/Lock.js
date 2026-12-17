@@ -89,6 +89,23 @@ describe("AcademicValidator", function () {
     );
   });
 
+  it("revokes an issued certificate without deleting its audit record", async function () {
+    const { validator, student, outsider } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
+    expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(true);
+
+    await expect(
+      validator.connect(outsider).revokeCertificate(student.address, "bafy-proof")
+    ).to.be.revertedWith("Only institution can perform this action");
+    await expect(validator.revokeCertificate(student.address, "bafy-proof"))
+      .to.emit(validator, "CertificateRevoked");
+    expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(false);
+    expect(await validator.getCertificateCount(student.address)).to.equal(1);
+    await expect(
+      validator.revokeCertificate(student.address, "bafy-proof")
+    ).to.be.revertedWith("Certificate is already revoked");
+  });
+
   it("supports bounded certificate lookup", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
