@@ -78,6 +78,17 @@ describe("AcademicValidator", function () {
     ).to.be.revertedWith("Certificate already issued");
   });
 
+  it("exposes a deterministic certificate identifier", async function () {
+    const { validator, student } = await deployValidator();
+    const encoded = ethers.utils.defaultAbiCoder.encode(
+      ["address", "string"],
+      [student.address, "bafy-proof"]
+    );
+    expect(await validator.getCertificateId(student.address, "bafy-proof")).to.equal(
+      ethers.utils.keccak256(encoded)
+    );
+  });
+
   it("supports bounded certificate lookup", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");

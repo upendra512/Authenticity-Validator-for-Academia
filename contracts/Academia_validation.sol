@@ -66,7 +66,7 @@ contract AcademicValidator {
         require(bytes(course).length <= MAX_COURSE_LENGTH, "Course is too long");
         require(bytes(ipfsCID).length <= MAX_IPFS_CID_LENGTH, "IPFS CID is too long");
 
-        bytes32 certificateId = keccak256(abi.encode(student, ipfsCID));
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
         require(!issuedCertificateIds[certificateId], "Certificate already issued");
         issuedCertificateIds[certificateId] = true;
 
@@ -113,6 +113,14 @@ contract AcademicValidator {
         view
         returns (bool)
     {
-        return issuedCertificateIds[keccak256(abi.encode(student, ipfsCID))];
+        return issuedCertificateIds[getCertificateId(student, ipfsCID)];
+    }
+
+    function getCertificateId(address student, string memory ipfsCID)
+        public
+        pure
+        returns (bytes32)
+    {
+        return keccak256(abi.encode(student, ipfsCID));
     }
 }
