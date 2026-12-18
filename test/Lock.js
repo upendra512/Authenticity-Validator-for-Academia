@@ -176,4 +176,12 @@ describe("AcademicValidator", function () {
       "No institution transfer is pending"
     );
   });
+
+  it("rejects duplicate pending authority requests", async function () {
+    const { validator, successor } = await deployValidator();
+    await validator.transferInstitution(successor.address);
+    await expect(validator.transferInstitution(successor.address)).to.be.revertedWith(
+      "Institution transfer is already pending"
+    );
+  });
 });

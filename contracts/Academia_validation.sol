@@ -50,6 +50,7 @@ contract AcademicValidator {
     function transferInstitution(address newInstitution) external onlyInstitution {
         require(newInstitution != address(0), "New institution is required");
         require(newInstitution != institution, "Institution is already active");
+        require(newInstitution != pendingInstitution, "Institution transfer is already pending");
         pendingInstitution = newInstitution;
         emit InstitutionTransferRequested(institution, newInstitution);
     }
