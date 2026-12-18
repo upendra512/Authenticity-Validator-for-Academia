@@ -37,7 +37,12 @@ contract AcademicValidator {
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
     event InstitutionTransferRequested(address indexed currentInstitution, address indexed pendingInstitution);
     event InstitutionTransferCancelled(address indexed institution, address indexed cancelledInstitution);
-    event CertificateRevoked(bytes32 indexed certificateId, address indexed student, string ipfsCID);
+    event CertificateRevoked(
+        bytes32 indexed certificateId,
+        address indexed student,
+        address indexed revokedBy,
+        string ipfsCID
+    );
 
     modifier onlyInstitution() {
         require(msg.sender == institution, "Only institution can perform this action");
@@ -168,7 +173,7 @@ contract AcademicValidator {
         require(issuedCertificateIds[certificateId], "Certificate is not issued");
         require(!revokedCertificateIds[certificateId], "Certificate is already revoked");
         revokedCertificateIds[certificateId] = true;
-        emit CertificateRevoked(certificateId, student, ipfsCID);
+        emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID);
     }
 
     function isCertificateValid(address student, string calldata ipfsCID)

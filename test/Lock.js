@@ -27,7 +27,7 @@ describe("AcademicValidator", function () {
   });
 
   it("rejects issuance from non-institution accounts", async function () {
-    const { validator, student, outsider } = await deployValidator();
+    const { validator, institution, student, outsider } = await deployValidator();
 
     await expect(
       validator.connect(outsider).issueCertificate(
@@ -91,15 +91,17 @@ describe("AcademicValidator", function () {
   });
 
   it("revokes an issued certificate without deleting its audit record", async function () {
-    const { validator, student, outsider } = await deployValidator();
+    const { validator, institution, student, outsider } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
     expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(true);
 
     await expect(
       validator.connect(outsider).revokeCertificate(student.address, "bafy-proof")
     ).to.be.revertedWith("Only institution can perform this action");
+    const certificateId = await validator.getCertificateId(student.address, "bafy-proof");
     await expect(validator.revokeCertificate(student.address, "bafy-proof"))
-      .to.emit(validator, "CertificateRevoked");
+      .to.emit(validator, "CertificateRevoked")
+      .withArgs(certificateId, student.address, institution.address, "bafy-proof");
     expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(false);
     expect(await validator.getCertificateCount(student.address)).to.equal(1);
     await expect(
