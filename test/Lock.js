@@ -157,4 +157,23 @@ describe("AcademicValidator", function () {
       validator.connect(successor).transferInstitution(ethers.constants.AddressZero)
     ).to.be.revertedWith("New institution is required");
   });
+
+  it("lets the institution cancel a pending authority transfer", async function () {
+    const { validator, institution, outsider, successor } = await deployValidator();
+    await validator.transferInstitution(successor.address);
+
+    await expect(validator.connect(outsider).cancelInstitutionTransfer()).to.be.revertedWith(
+      "Only institution can perform this action"
+    );
+    await expect(validator.cancelInstitutionTransfer())
+      .to.emit(validator, "InstitutionTransferCancelled")
+      .withArgs(institution.address, successor.address);
+    expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
+    await expect(validator.connect(successor).acceptInstitutionTransfer()).to.be.revertedWith(
+      "Only pending institution can accept"
+    );
+    await expect(validator.cancelInstitutionTransfer()).to.be.revertedWith(
+      "No institution transfer is pending"
+    );
+  });
 });

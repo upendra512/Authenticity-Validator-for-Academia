@@ -35,6 +35,7 @@ contract AcademicValidator {
     );
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
     event InstitutionTransferRequested(address indexed currentInstitution, address indexed pendingInstitution);
+    event InstitutionTransferCancelled(address indexed institution, address indexed cancelledInstitution);
     event CertificateRevoked(bytes32 indexed certificateId, address indexed student, string ipfsCID);
 
     modifier onlyInstitution() {
@@ -59,6 +60,13 @@ contract AcademicValidator {
         institution = pendingInstitution;
         pendingInstitution = address(0);
         emit InstitutionTransferred(previousInstitution, institution);
+    }
+
+    function cancelInstitutionTransfer() external onlyInstitution {
+        require(pendingInstitution != address(0), "No institution transfer is pending");
+        address cancelledInstitution = pendingInstitution;
+        pendingInstitution = address(0);
+        emit InstitutionTransferCancelled(institution, cancelledInstitution);
     }
 
     /**
