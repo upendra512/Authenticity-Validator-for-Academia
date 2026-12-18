@@ -18,6 +18,7 @@ contract AcademicValidator {
         string course;
         string ipfsCID; // proof file CID
         uint256 timestamp;
+        address issuer;
     }
 
     // address => list of issued certificates
@@ -95,7 +96,8 @@ contract AcademicValidator {
             studentName: studentName,
             course: course,
             ipfsCID: ipfsCID,
-            timestamp: block.timestamp
+            timestamp: block.timestamp,
+            issuer: msg.sender
         });
 
         certificates[student].push(cert);

@@ -11,7 +11,7 @@ describe("AcademicValidator", function () {
   }
 
   it("records and returns certificates issued by the institution", async function () {
-    const { validator, student } = await deployValidator();
+    const { validator, institution, student } = await deployValidator();
 
     await expect(
       validator.issueCertificate(student.address, "Ada", "Computer Science", "bafy-proof")
@@ -23,6 +23,7 @@ describe("AcademicValidator", function () {
     expect(certificates[0].course).to.equal("Computer Science");
     expect(certificates[0].ipfsCID).to.equal("bafy-proof");
     expect(certificates[0].timestamp).to.be.gt(0);
+    expect(certificates[0].issuer).to.equal(institution.address);
   });
 
   it("rejects issuance from non-institution accounts", async function () {
@@ -151,6 +152,8 @@ describe("AcademicValidator", function () {
     ).to.be.revertedWith("Only institution can perform this action");
     await validator.connect(successor).issueCertificate(student.address, "Ada", "CS", "new-key");
     expect(await validator.getCertificateCount(student.address)).to.equal(2);
+    expect((await validator.getCertificate(student.address, 0)).issuer).to.equal(institution.address);
+    expect((await validator.getCertificate(student.address, 1)).issuer).to.equal(successor.address);
     expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
 
     await expect(
