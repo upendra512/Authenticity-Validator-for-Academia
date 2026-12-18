@@ -179,4 +179,13 @@ contract AcademicValidator {
         bytes32 certificateId = getCertificateId(student, ipfsCID);
         return issuedCertificateIds[certificateId] && !revokedCertificateIds[certificateId];
     }
+
+    function getCertificateStatus(address student, string calldata ipfsCID)
+        external
+        view
+        returns (bool issued, bool revoked)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        return (issuedCertificateIds[certificateId], revokedCertificateIds[certificateId]);
+    }
 }

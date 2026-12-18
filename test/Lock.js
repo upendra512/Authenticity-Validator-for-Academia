@@ -107,6 +107,24 @@ describe("AcademicValidator", function () {
     ).to.be.revertedWith("Certificate is already revoked");
   });
 
+  it("distinguishes missing, active, and revoked certificates", async function () {
+    const { validator, student } = await deployValidator();
+    expect(await validator.getCertificateStatus(student.address, "bafy-proof")).to.deep.equal([
+      false,
+      false,
+    ]);
+    await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
+    expect(await validator.getCertificateStatus(student.address, "bafy-proof")).to.deep.equal([
+      true,
+      false,
+    ]);
+    await validator.revokeCertificate(student.address, "bafy-proof");
+    expect(await validator.getCertificateStatus(student.address, "bafy-proof")).to.deep.equal([
+      true,
+      true,
+    ]);
+  });
+
   it("supports bounded certificate lookup", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
