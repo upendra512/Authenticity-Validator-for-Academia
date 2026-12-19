@@ -57,6 +57,7 @@ contract AcademicValidator {
         require(newInstitution != address(0), "New institution is required");
         require(newInstitution != institution, "Institution is already active");
         require(newInstitution != pendingInstitution, "Institution transfer is already pending");
+        require(pendingInstitution == address(0), "Another institution transfer is pending");
         pendingInstitution = newInstitution;
         emit InstitutionTransferRequested(institution, newInstitution);
     }

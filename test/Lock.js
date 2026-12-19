@@ -201,10 +201,13 @@ describe("AcademicValidator", function () {
   });
 
   it("rejects duplicate pending authority requests", async function () {
-    const { validator, successor } = await deployValidator();
+    const { validator, outsider, successor } = await deployValidator();
     await validator.transferInstitution(successor.address);
     await expect(validator.transferInstitution(successor.address)).to.be.revertedWith(
       "Institution transfer is already pending"
+    );
+    await expect(validator.transferInstitution(outsider.address)).to.be.revertedWith(
+      "Another institution transfer is pending"
     );
   });
 });
