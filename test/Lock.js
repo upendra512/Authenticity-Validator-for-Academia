@@ -159,6 +159,18 @@ describe("AcademicValidator", function () {
     );
   });
 
+  it("looks up an issued certificate by its public identifier inputs", async function () {
+    const { validator, student } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "cid-1");
+    await validator.issueCertificate(student.address, "Ada", "Math", "cid-2");
+
+    const certificate = await validator.getCertificateById(student.address, "cid-2");
+    expect(certificate.course).to.equal("Math");
+    await expect(validator.getCertificateById(student.address, "missing")).to.be.revertedWith(
+      "Certificate is not issued"
+    );
+  });
+
   it("paginates certificate history with bounded page sizes", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "cid-1");

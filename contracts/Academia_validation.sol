@@ -25,6 +25,7 @@ contract AcademicValidator {
     mapping(address => Certificate[]) private certificates;
     mapping(bytes32 => bool) private issuedCertificateIds;
     mapping(bytes32 => bool) private revokedCertificateIds;
+    mapping(bytes32 => uint256) private certificateIndexPlusOne;
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
@@ -119,6 +120,7 @@ contract AcademicValidator {
         });
 
         certificates[student].push(cert);
+        certificateIndexPlusOne[certificateId] = certificates[student].length;
         emit CertificateIssued(certificateId, student, studentName, course, ipfsCID, block.timestamp);
     }
 
@@ -155,6 +157,16 @@ contract AcademicValidator {
     {
         require(index < certificates[student].length, "Certificate index out of bounds");
         return certificates[student][index];
+    }
+
+    function getCertificateById(address student, string calldata ipfsCID)
+        external
+        view
+        returns (Certificate memory)
+    {
+        uint256 indexPlusOne = certificateIndexPlusOne[getCertificateId(student, ipfsCID)];
+        require(indexPlusOne != 0, "Certificate is not issued");
+        return certificates[student][indexPlusOne - 1];
     }
 
     function getCertificatesPage(address student, uint256 offset, uint256 limit)
