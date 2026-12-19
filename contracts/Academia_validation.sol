@@ -98,6 +98,9 @@ contract AcademicValidator {
         require(bytes(studentName).length != 0, "Student name is required");
         require(bytes(course).length != 0, "Course is required");
         require(bytes(ipfsCID).length != 0, "IPFS CID is required");
+        require(_hasNonWhitespace(studentName), "Student name cannot be blank");
+        require(_hasNonWhitespace(course), "Course cannot be blank");
+        require(_hasNonWhitespace(ipfsCID), "IPFS CID cannot be blank");
         require(bytes(studentName).length <= MAX_STUDENT_NAME_LENGTH, "Student name is too long");
         require(bytes(course).length <= MAX_COURSE_LENGTH, "Course is too long");
         require(bytes(ipfsCID).length <= MAX_IPFS_CID_LENGTH, "IPFS CID is too long");
@@ -116,6 +119,14 @@ contract AcademicValidator {
 
         certificates[student].push(cert);
         emit CertificateIssued(student, studentName, course, ipfsCID, block.timestamp);
+    }
+
+    function _hasNonWhitespace(string memory value) private pure returns (bool) {
+        bytes memory content = bytes(value);
+        for (uint256 index = 0; index < content.length; index++) {
+            if (uint8(content[index]) > 32) return true;
+        }
+        return false;
     }
 
     /**

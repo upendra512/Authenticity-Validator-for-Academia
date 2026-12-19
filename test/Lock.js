@@ -56,6 +56,19 @@ describe("AcademicValidator", function () {
     ).to.be.revertedWith("IPFS CID is required");
   });
 
+  it("rejects whitespace-only certificate metadata", async function () {
+    const { validator, student } = await deployValidator();
+    await expect(
+      validator.issueCertificate(student.address, " \t", "CS", "cid")
+    ).to.be.revertedWith("Student name cannot be blank");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "\n ", "cid")
+    ).to.be.revertedWith("Course cannot be blank");
+    await expect(
+      validator.issueCertificate(student.address, "Ada", "CS", " \r")
+    ).to.be.revertedWith("IPFS CID cannot be blank");
+  });
+
   it("rejects oversized certificate metadata", async function () {
     const { validator, student } = await deployValidator();
     await expect(
