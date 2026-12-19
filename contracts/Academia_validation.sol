@@ -28,6 +28,7 @@ contract AcademicValidator {
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
+        bytes32 indexed certificateId,
         address indexed student,
         string studentName,
         string course,
@@ -118,7 +119,7 @@ contract AcademicValidator {
         });
 
         certificates[student].push(cert);
-        emit CertificateIssued(student, studentName, course, ipfsCID, block.timestamp);
+        emit CertificateIssued(certificateId, student, studentName, course, ipfsCID, block.timestamp);
     }
 
     function _hasNonWhitespace(string memory value) private pure returns (bool) {

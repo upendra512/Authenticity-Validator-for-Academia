@@ -13,9 +13,17 @@ describe("AcademicValidator", function () {
   it("records and returns certificates issued by the institution", async function () {
     const { validator, institution, student } = await deployValidator();
 
-    await expect(
-      validator.issueCertificate(student.address, "Ada", "Computer Science", "bafy-proof")
-    ).to.emit(validator, "CertificateIssued");
+    const transaction = await validator.issueCertificate(
+      student.address,
+      "Ada",
+      "Computer Science",
+      "bafy-proof"
+    );
+    await expect(transaction).to.emit(validator, "CertificateIssued");
+    const receipt = await transaction.wait();
+    expect(receipt.events[0].args.certificateId).to.equal(
+      await validator.getCertificateId(student.address, "bafy-proof")
+    );
 
     expect(await validator.getCertificateCount(student.address)).to.equal(1);
     const certificates = await validator.getCertificates(student.address);
