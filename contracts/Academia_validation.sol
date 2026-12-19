@@ -26,6 +26,8 @@ contract AcademicValidator {
     mapping(bytes32 => bool) private issuedCertificateIds;
     mapping(bytes32 => bool) private revokedCertificateIds;
     mapping(bytes32 => uint256) private certificateIndexPlusOne;
+    mapping(bytes32 => uint256) private revokedAt;
+    mapping(bytes32 => address) private revokedBy;
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
@@ -206,6 +208,8 @@ contract AcademicValidator {
         require(issuedCertificateIds[certificateId], "Certificate is not issued");
         require(!revokedCertificateIds[certificateId], "Certificate is already revoked");
         revokedCertificateIds[certificateId] = true;
+        revokedAt[certificateId] = block.timestamp;
+        revokedBy[certificateId] = msg.sender;
         emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID);
     }
 
@@ -225,5 +229,18 @@ contract AcademicValidator {
     {
         bytes32 certificateId = getCertificateId(student, ipfsCID);
         return (issuedCertificateIds[certificateId], revokedCertificateIds[certificateId]);
+    }
+
+    function getRevocationDetails(address student, string calldata ipfsCID)
+        external
+        view
+        returns (bool revoked, uint256 timestamp, address revoker)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        return (
+            revokedCertificateIds[certificateId],
+            revokedAt[certificateId],
+            revokedBy[certificateId]
+        );
     }
 }
