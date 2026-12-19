@@ -221,6 +221,7 @@ describe("AcademicValidator", function () {
   it("lets the institution cancel a pending authority transfer", async function () {
     const { validator, institution, outsider, successor } = await deployValidator();
     await validator.transferInstitution(successor.address);
+    expect(await validator.pendingInstitutionRequestedAt()).to.be.gt(0);
 
     await expect(validator.connect(outsider).cancelInstitutionTransfer()).to.be.revertedWith(
       "Only institution can perform this action"
@@ -229,6 +230,7 @@ describe("AcademicValidator", function () {
       .to.emit(validator, "InstitutionTransferCancelled")
       .withArgs(institution.address, successor.address);
     expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
+    expect(await validator.pendingInstitutionRequestedAt()).to.equal(0);
     await expect(validator.connect(successor).acceptInstitutionTransfer()).to.be.revertedWith(
       "Only pending institution can accept"
     );

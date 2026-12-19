@@ -12,6 +12,7 @@ contract AcademicValidator {
     uint256 public constant MAX_IPFS_CID_LENGTH = 128;
     address public institution; // owner (college)
     address public pendingInstitution;
+    uint256 public pendingInstitutionRequestedAt;
 
     struct Certificate {
         string studentName;
@@ -64,6 +65,7 @@ contract AcademicValidator {
         require(newInstitution != pendingInstitution, "Institution transfer is already pending");
         require(pendingInstitution == address(0), "Another institution transfer is pending");
         pendingInstitution = newInstitution;
+        pendingInstitutionRequestedAt = block.timestamp;
         emit InstitutionTransferRequested(institution, newInstitution);
     }
 
@@ -72,6 +74,7 @@ contract AcademicValidator {
         address previousInstitution = institution;
         institution = pendingInstitution;
         pendingInstitution = address(0);
+        pendingInstitutionRequestedAt = 0;
         emit InstitutionTransferred(previousInstitution, institution);
     }
 
@@ -79,6 +82,7 @@ contract AcademicValidator {
         require(pendingInstitution != address(0), "No institution transfer is pending");
         address cancelledInstitution = pendingInstitution;
         pendingInstitution = address(0);
+        pendingInstitutionRequestedAt = 0;
         emit InstitutionTransferCancelled(institution, cancelledInstitution);
     }
 
@@ -86,6 +90,7 @@ contract AcademicValidator {
         require(msg.sender == pendingInstitution, "Only pending institution can decline");
         address declinedInstitution = pendingInstitution;
         pendingInstitution = address(0);
+        pendingInstitutionRequestedAt = 0;
         emit InstitutionTransferDeclined(institution, declinedInstitution);
     }
 
