@@ -37,6 +37,7 @@ contract AcademicValidator {
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
     event InstitutionTransferRequested(address indexed currentInstitution, address indexed pendingInstitution);
     event InstitutionTransferCancelled(address indexed institution, address indexed cancelledInstitution);
+    event InstitutionTransferDeclined(address indexed institution, address indexed declinedInstitution);
     event CertificateRevoked(
         bytes32 indexed certificateId,
         address indexed student,
@@ -75,6 +76,13 @@ contract AcademicValidator {
         address cancelledInstitution = pendingInstitution;
         pendingInstitution = address(0);
         emit InstitutionTransferCancelled(institution, cancelledInstitution);
+    }
+
+    function declineInstitutionTransfer() external {
+        require(msg.sender == pendingInstitution, "Only pending institution can decline");
+        address declinedInstitution = pendingInstitution;
+        pendingInstitution = address(0);
+        emit InstitutionTransferDeclined(institution, declinedInstitution);
     }
 
     /**

@@ -210,4 +210,16 @@ describe("AcademicValidator", function () {
       "Another institution transfer is pending"
     );
   });
+
+  it("lets the proposed institution decline a transfer", async function () {
+    const { validator, institution, outsider, successor } = await deployValidator();
+    await validator.transferInstitution(successor.address);
+    await expect(validator.connect(outsider).declineInstitutionTransfer()).to.be.revertedWith(
+      "Only pending institution can decline"
+    );
+    await expect(validator.connect(successor).declineInstitutionTransfer())
+      .to.emit(validator, "InstitutionTransferDeclined")
+      .withArgs(institution.address, successor.address);
+    expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
+  });
 });
