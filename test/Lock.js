@@ -27,6 +27,7 @@ describe("AcademicValidator", function () {
 
     expect(await validator.getCertificateCount(student.address)).to.equal(1);
     expect(await validator.totalCertificatesIssued()).to.equal(1);
+    expect(await validator.certificatesIssuedBy(institution.address)).to.equal(1);
     const certificates = await validator.getCertificates(student.address);
     expect(certificates[0].studentName).to.equal("Ada");
     expect(certificates[0].course).to.equal("Computer Science");
