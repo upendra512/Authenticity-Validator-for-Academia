@@ -49,7 +49,8 @@ contract AcademicValidator {
         bytes32 indexed certificateId,
         address indexed student,
         address indexed revokedBy,
-        string ipfsCID
+        string ipfsCID,
+        uint256 timestamp
     );
 
     modifier onlyInstitution() {
@@ -219,7 +220,7 @@ contract AcademicValidator {
         revokedCertificateIds[certificateId] = true;
         revokedAt[certificateId] = block.timestamp;
         revokedBy[certificateId] = msg.sender;
-        emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID);
+        emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID, block.timestamp);
     }
 
     function isCertificateValid(address student, string calldata ipfsCID)

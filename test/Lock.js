@@ -122,9 +122,12 @@ describe("AcademicValidator", function () {
       validator.connect(outsider).revokeCertificate(student.address, "bafy-proof")
     ).to.be.revertedWith("Only institution can perform this action");
     const certificateId = await validator.getCertificateId(student.address, "bafy-proof");
-    await expect(validator.revokeCertificate(student.address, "bafy-proof"))
+    const revocation = await validator.revokeCertificate(student.address, "bafy-proof");
+    const revocationReceipt = await revocation.wait();
+    const revocationBlock = await ethers.provider.getBlock(revocationReceipt.blockNumber);
+    await expect(revocation)
       .to.emit(validator, "CertificateRevoked")
-      .withArgs(certificateId, student.address, institution.address, "bafy-proof");
+      .withArgs(certificateId, student.address, institution.address, "bafy-proof", revocationBlock.timestamp);
     expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(false);
     const details = await validator.getRevocationDetails(student.address, "bafy-proof");
     expect(details.revoked).to.equal(true);
