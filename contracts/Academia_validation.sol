@@ -13,6 +13,7 @@ contract AcademicValidator {
     address public institution; // owner (college)
     address public pendingInstitution;
     uint256 public pendingInstitutionRequestedAt;
+    uint256 public totalCertificatesIssued;
 
     struct Certificate {
         string studentName;
@@ -127,6 +128,7 @@ contract AcademicValidator {
         });
 
         certificates[student].push(cert);
+        totalCertificatesIssued += 1;
         certificateIndexPlusOne[certificateId] = certificates[student].length;
         emit CertificateIssued(certificateId, student, studentName, course, ipfsCID, block.timestamp);
     }
