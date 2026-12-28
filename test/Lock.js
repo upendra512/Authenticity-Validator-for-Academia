@@ -159,6 +159,21 @@ describe("AcademicValidator", function () {
     ]);
   });
 
+  it("returns certificate and revocation evidence in one audit lookup", async function () {
+    const { validator, institution, student } = await deployValidator();
+    await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");
+    await validator.revokeCertificate(student.address, "bafy-proof");
+
+    const audit = await validator.getCertificateAudit(student.address, "bafy-proof");
+    expect(audit.certificate.studentName).to.equal("Ada");
+    expect(audit.revoked).to.equal(true);
+    expect(audit.revocationTime).to.be.gt(0);
+    expect(audit.revoker).to.equal(institution.address);
+    await expect(validator.getCertificateAudit(student.address, "missing")).to.be.revertedWith(
+      "Certificate is not issued"
+    );
+  });
+
   it("supports bounded certificate lookup", async function () {
     const { validator, student } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "bafy-proof");

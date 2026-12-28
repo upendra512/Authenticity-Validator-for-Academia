@@ -256,4 +256,20 @@ contract AcademicValidator {
             revokedBy[certificateId]
         );
     }
+
+    function getCertificateAudit(address student, string calldata ipfsCID)
+        external
+        view
+        returns (Certificate memory certificate, bool revoked, uint256 revocationTime, address revoker)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        uint256 indexPlusOne = certificateIndexPlusOne[certificateId];
+        require(indexPlusOne != 0, "Certificate is not issued");
+        return (
+            certificates[student][indexPlusOne - 1],
+            revokedCertificateIds[certificateId],
+            revokedAt[certificateId],
+            revokedBy[certificateId]
+        );
+    }
 }
