@@ -31,6 +31,7 @@ contract AcademicValidator {
     mapping(bytes32 => uint256) private revokedAt;
     mapping(bytes32 => address) private revokedBy;
     mapping(address => uint256) public certificatesIssuedBy;
+    mapping(address => uint256) public activeCertificateCount;
 
     // Event emitted whenever a certificate is issued
     event CertificateIssued(
@@ -132,6 +133,7 @@ contract AcademicValidator {
         certificates[student].push(cert);
         totalCertificatesIssued += 1;
         certificatesIssuedBy[msg.sender] += 1;
+        activeCertificateCount[student] += 1;
         certificateIndexPlusOne[certificateId] = certificates[student].length;
         emit CertificateIssued(certificateId, student, studentName, course, ipfsCID, block.timestamp);
     }
@@ -220,6 +222,7 @@ contract AcademicValidator {
         revokedCertificateIds[certificateId] = true;
         revokedAt[certificateId] = block.timestamp;
         revokedBy[certificateId] = msg.sender;
+        activeCertificateCount[student] -= 1;
         emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID, block.timestamp);
     }
 
