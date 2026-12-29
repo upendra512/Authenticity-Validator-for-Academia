@@ -261,6 +261,10 @@ describe("AcademicValidator", function () {
   it("lets the institution cancel a pending authority transfer", async function () {
     const { validator, institution, outsider, successor } = await deployValidator();
     await validator.transferInstitution(successor.address);
+    const transferStatus = await validator.getInstitutionTransferStatus();
+    expect(transferStatus.current).to.equal(institution.address);
+    expect(transferStatus.pending).to.equal(successor.address);
+    expect(transferStatus.requestedAt).to.be.gt(0);
     expect(await validator.pendingInstitutionRequestedAt()).to.be.gt(0);
 
     await expect(validator.connect(outsider).cancelInstitutionTransfer()).to.be.revertedWith(

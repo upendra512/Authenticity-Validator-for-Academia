@@ -104,6 +104,14 @@ contract AcademicValidator {
         emit InstitutionTransferDeclined(institution, declinedInstitution);
     }
 
+    function getInstitutionTransferStatus()
+        external
+        view
+        returns (address current, address pending, uint256 requestedAt)
+    {
+        return (institution, pendingInstitution, pendingInstitutionRequestedAt);
+    }
+
     /**
      * @notice Issue a new certificate for a student.
      */
