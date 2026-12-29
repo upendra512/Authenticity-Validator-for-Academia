@@ -41,7 +41,8 @@ contract AcademicValidator {
         string studentName,
         string course,
         string ipfsCID,
-        uint256 timestamp
+        uint256 timestamp,
+        address indexed issuer
     );
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
     event InstitutionTransferRequested(
@@ -140,7 +141,9 @@ contract AcademicValidator {
         certificatesIssuedBy[msg.sender] += 1;
         activeCertificateCount[student] += 1;
         certificateIndexPlusOne[certificateId] = certificates[student].length;
-        emit CertificateIssued(certificateId, student, studentName, course, ipfsCID, block.timestamp);
+        emit CertificateIssued(
+            certificateId, student, studentName, course, ipfsCID, block.timestamp, msg.sender
+        );
     }
 
     function _hasNonWhitespace(string memory value) private pure returns (bool) {

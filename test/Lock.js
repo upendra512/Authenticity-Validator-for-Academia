@@ -19,7 +19,17 @@ describe("AcademicValidator", function () {
       "Computer Science",
       "bafy-proof"
     );
-    await expect(transaction).to.emit(validator, "CertificateIssued");
+    const issuanceReceipt = await transaction.wait();
+    const issuanceBlock = await ethers.provider.getBlock(issuanceReceipt.blockNumber);
+    await expect(transaction).to.emit(validator, "CertificateIssued").withArgs(
+      await validator.getCertificateId(student.address, "bafy-proof"),
+      student.address,
+      "Ada",
+      "Computer Science",
+      "bafy-proof",
+      issuanceBlock.timestamp,
+      institution.address
+    );
     const receipt = await transaction.wait();
     expect(receipt.events[0].args.certificateId).to.equal(
       await validator.getCertificateId(student.address, "bafy-proof")
