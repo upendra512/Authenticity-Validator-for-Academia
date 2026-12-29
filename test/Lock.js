@@ -221,9 +221,12 @@ describe("AcademicValidator", function () {
   it("rotates institution authority safely", async function () {
     const { validator, institution, student, outsider, successor } = await deployValidator();
 
-    await expect(validator.transferInstitution(successor.address))
+    const transfer = await validator.transferInstitution(successor.address);
+    const transferReceipt = await transfer.wait();
+    const transferBlock = await ethers.provider.getBlock(transferReceipt.blockNumber);
+    await expect(transfer)
       .to.emit(validator, "InstitutionTransferRequested")
-      .withArgs(institution.address, successor.address);
+      .withArgs(institution.address, successor.address, transferBlock.timestamp);
     await validator.issueCertificate(student.address, "Ada", "CS", "old-key");
     await expect(
       validator.connect(outsider).acceptInstitutionTransfer()

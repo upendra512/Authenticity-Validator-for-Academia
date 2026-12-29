@@ -44,7 +44,11 @@ contract AcademicValidator {
         uint256 timestamp
     );
     event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
-    event InstitutionTransferRequested(address indexed currentInstitution, address indexed pendingInstitution);
+    event InstitutionTransferRequested(
+        address indexed currentInstitution,
+        address indexed pendingInstitution,
+        uint256 requestedAt
+    );
     event InstitutionTransferCancelled(address indexed institution, address indexed cancelledInstitution);
     event InstitutionTransferDeclined(address indexed institution, address indexed declinedInstitution);
     event CertificateRevoked(
@@ -71,7 +75,7 @@ contract AcademicValidator {
         require(pendingInstitution == address(0), "Another institution transfer is pending");
         pendingInstitution = newInstitution;
         pendingInstitutionRequestedAt = block.timestamp;
-        emit InstitutionTransferRequested(institution, newInstitution);
+        emit InstitutionTransferRequested(institution, newInstitution, block.timestamp);
     }
 
     function acceptInstitutionTransfer() external {
