@@ -194,6 +194,9 @@ describe("AcademicValidator", function () {
 
     const certificate = await validator.getCertificateById(student.address, "cid-2");
     expect(certificate.course).to.equal("Math");
+    expect(await validator.getCertificateIssuer(student.address, "cid-2")).to.equal(
+      (await ethers.getSigners())[0].address
+    );
     await expect(validator.getCertificateById(student.address, "missing")).to.be.revertedWith(
       "Certificate is not issued"
     );

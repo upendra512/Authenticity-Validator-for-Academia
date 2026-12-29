@@ -184,6 +184,17 @@ contract AcademicValidator {
         return certificates[student][indexPlusOne - 1];
     }
 
+    function getCertificateIssuer(address student, string calldata ipfsCID)
+        external
+        view
+        returns (address)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        uint256 indexPlusOne = certificateIndexPlusOne[certificateId];
+        require(indexPlusOne != 0, "Certificate is not issued");
+        return certificates[student][indexPlusOne - 1].issuer;
+    }
+
     function getCertificatesPage(address student, uint256 offset, uint256 limit)
         external
         view
