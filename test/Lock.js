@@ -279,9 +279,12 @@ describe("AcademicValidator", function () {
     await expect(validator.connect(outsider).cancelInstitutionTransfer()).to.be.revertedWith(
       "Only institution can perform this action"
     );
-    await expect(validator.cancelInstitutionTransfer())
+    const cancellation = await validator.cancelInstitutionTransfer();
+    const cancellationReceipt = await cancellation.wait();
+    const cancellationBlock = await ethers.provider.getBlock(cancellationReceipt.blockNumber);
+    await expect(cancellation)
       .to.emit(validator, "InstitutionTransferCancelled")
-      .withArgs(institution.address, successor.address);
+      .withArgs(institution.address, successor.address, cancellationBlock.timestamp);
     expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
     expect(await validator.pendingInstitutionRequestedAt()).to.equal(0);
     await expect(validator.connect(successor).acceptInstitutionTransfer()).to.be.revertedWith(
