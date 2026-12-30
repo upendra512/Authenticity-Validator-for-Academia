@@ -247,9 +247,12 @@ describe("AcademicValidator", function () {
     await expect(
       validator.connect(outsider).acceptInstitutionTransfer()
     ).to.be.revertedWith("Only pending institution can accept");
-    await expect(validator.connect(successor).acceptInstitutionTransfer())
+    const acceptance = await validator.connect(successor).acceptInstitutionTransfer();
+    const acceptanceReceipt = await acceptance.wait();
+    const acceptanceBlock = await ethers.provider.getBlock(acceptanceReceipt.blockNumber);
+    await expect(acceptance)
       .to.emit(validator, "InstitutionTransferred")
-      .withArgs(institution.address, successor.address);
+      .withArgs(institution.address, successor.address, acceptanceBlock.timestamp);
     await expect(
       validator.issueCertificate(student.address, "Ada", "CS", "retired-key")
     ).to.be.revertedWith("Only institution can perform this action");

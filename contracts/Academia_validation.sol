@@ -45,7 +45,11 @@ contract AcademicValidator {
         uint256 timestamp,
         address indexed issuer
     );
-    event InstitutionTransferred(address indexed previousInstitution, address indexed newInstitution);
+    event InstitutionTransferred(
+        address indexed previousInstitution,
+        address indexed newInstitution,
+        uint256 transferredAt
+    );
     event InstitutionTransferRequested(
         address indexed currentInstitution,
         address indexed pendingInstitution,
@@ -86,7 +90,7 @@ contract AcademicValidator {
         institution = pendingInstitution;
         pendingInstitution = address(0);
         pendingInstitutionRequestedAt = 0;
-        emit InstitutionTransferred(previousInstitution, institution);
+        emit InstitutionTransferred(previousInstitution, institution, block.timestamp);
     }
 
     function cancelInstitutionTransfer() external onlyInstitution {
