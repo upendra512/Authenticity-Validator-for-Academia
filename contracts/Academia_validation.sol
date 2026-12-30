@@ -60,7 +60,11 @@ contract AcademicValidator {
         address indexed cancelledInstitution,
         uint256 cancelledAt
     );
-    event InstitutionTransferDeclined(address indexed institution, address indexed declinedInstitution);
+    event InstitutionTransferDeclined(
+        address indexed institution,
+        address indexed declinedInstitution,
+        uint256 declinedAt
+    );
     event CertificateRevoked(
         bytes32 indexed certificateId,
         address indexed student,
@@ -110,7 +114,7 @@ contract AcademicValidator {
         address declinedInstitution = pendingInstitution;
         pendingInstitution = address(0);
         pendingInstitutionRequestedAt = 0;
-        emit InstitutionTransferDeclined(institution, declinedInstitution);
+        emit InstitutionTransferDeclined(institution, declinedInstitution, block.timestamp);
     }
 
     function getInstitutionTransferStatus()

@@ -312,9 +312,12 @@ describe("AcademicValidator", function () {
     await expect(validator.connect(outsider).declineInstitutionTransfer()).to.be.revertedWith(
       "Only pending institution can decline"
     );
-    await expect(validator.connect(successor).declineInstitutionTransfer())
+    const decline = await validator.connect(successor).declineInstitutionTransfer();
+    const declineReceipt = await decline.wait();
+    const declineBlock = await ethers.provider.getBlock(declineReceipt.blockNumber);
+    await expect(decline)
       .to.emit(validator, "InstitutionTransferDeclined")
-      .withArgs(institution.address, successor.address);
+      .withArgs(institution.address, successor.address, declineBlock.timestamp);
     expect(await validator.pendingInstitution()).to.equal(ethers.constants.AddressZero);
   });
 });
