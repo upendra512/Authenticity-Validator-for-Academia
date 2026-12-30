@@ -113,6 +113,18 @@ contract AcademicValidator {
         return (institution, pendingInstitution, pendingInstitutionRequestedAt);
     }
 
+    function getStudentCertificateSummary(address student)
+        external
+        view
+        returns (uint256 total, uint256 active, uint256 revoked)
+    {
+        return (
+            certificates[student].length,
+            activeCertificateCount[student],
+            revokedCertificateCount[student]
+        );
+    }
+
     /**
      * @notice Issue a new certificate for a student.
      */

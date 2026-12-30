@@ -171,6 +171,10 @@ describe("AcademicValidator", function () {
       true,
       true,
     ]);
+    const summary = await validator.getStudentCertificateSummary(student.address);
+    expect(summary.total).to.equal(1);
+    expect(summary.active).to.equal(0);
+    expect(summary.revoked).to.equal(1);
   });
 
   it("returns certificate and revocation evidence in one audit lookup", async function () {
