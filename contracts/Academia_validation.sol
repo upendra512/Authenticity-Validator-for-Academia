@@ -14,6 +14,7 @@ contract AcademicValidator {
     address public pendingInstitution;
     uint256 public pendingInstitutionRequestedAt;
     uint256 public totalCertificatesIssued;
+    uint256 public totalCertificatesRevoked;
 
     struct Certificate {
         string studentName;
@@ -251,6 +252,7 @@ contract AcademicValidator {
         revokedBy[certificateId] = msg.sender;
         activeCertificateCount[student] -= 1;
         revokedCertificateCount[student] += 1;
+        totalCertificatesRevoked += 1;
         emit CertificateRevoked(certificateId, student, msg.sender, ipfsCID, block.timestamp);
     }
 

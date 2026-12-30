@@ -37,6 +37,7 @@ describe("AcademicValidator", function () {
 
     expect(await validator.getCertificateCount(student.address)).to.equal(1);
     expect(await validator.totalCertificatesIssued()).to.equal(1);
+    expect(await validator.totalCertificatesRevoked()).to.equal(0);
     expect(await validator.certificatesIssuedBy(institution.address)).to.equal(1);
     const certificates = await validator.getCertificates(student.address);
     expect(certificates[0].studentName).to.equal("Ada");
@@ -143,6 +144,7 @@ describe("AcademicValidator", function () {
     expect(await validator.isCertificateValid(student.address, "bafy-proof")).to.equal(false);
     expect(await validator.activeCertificateCount(student.address)).to.equal(0);
     expect(await validator.revokedCertificateCount(student.address)).to.equal(1);
+    expect(await validator.totalCertificatesRevoked()).to.equal(1);
     const details = await validator.getRevocationDetails(student.address, "bafy-proof");
     expect(details.revoked).to.equal(true);
     expect(details.timestamp).to.be.gt(0);
