@@ -138,6 +138,14 @@ contract AcademicValidator {
         );
     }
 
+    function getInstitutionCertificateSummary()
+        external
+        view
+        returns (uint256 issued, uint256 active, uint256 revoked)
+    {
+        return (totalCertificatesIssued, totalActiveCertificates, totalCertificatesRevoked);
+    }
+
     /**
      * @notice Issue a new certificate for a student.
      */
