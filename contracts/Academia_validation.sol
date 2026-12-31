@@ -312,6 +312,16 @@ contract AcademicValidator {
         return revokedCertificateIds[getCertificateId(student, ipfsCID)];
     }
 
+    function getCertificateRevocationTime(address student, string calldata ipfsCID)
+        external
+        view
+        returns (uint256)
+    {
+        bytes32 certificateId = getCertificateId(student, ipfsCID);
+        require(issuedCertificateIds[certificateId], "Certificate is not issued");
+        return revokedAt[certificateId];
+    }
+
     function getCertificateStatus(address student, string calldata ipfsCID)
         external
         view

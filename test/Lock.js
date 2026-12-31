@@ -174,6 +174,7 @@ describe("AcademicValidator", function () {
     ]);
     await validator.revokeCertificate(student.address, "bafy-proof");
     expect(await validator.isCertificateRevoked(student.address, "bafy-proof")).to.equal(true);
+    expect(await validator.getCertificateRevocationTime(student.address, "bafy-proof")).to.be.gt(0);
     expect(await validator.getCertificateStatus(student.address, "bafy-proof")).to.deep.equal([
       true,
       true,
