@@ -300,6 +300,14 @@ contract AcademicValidator {
         return issuedCertificateIds[certificateId] && !revokedCertificateIds[certificateId];
     }
 
+    function isCertificateRevoked(address student, string calldata ipfsCID)
+        external
+        view
+        returns (bool)
+    {
+        return revokedCertificateIds[getCertificateId(student, ipfsCID)];
+    }
+
     function getCertificateStatus(address student, string calldata ipfsCID)
         external
         view
