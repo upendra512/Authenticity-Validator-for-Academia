@@ -126,6 +126,10 @@ contract AcademicValidator {
         return (institution, pendingInstitution, pendingInstitutionRequestedAt);
     }
 
+    function institutionTransferPending() external view returns (bool) {
+        return pendingInstitution != address(0);
+    }
+
     function getStudentCertificateSummary(address student)
         external
         view
