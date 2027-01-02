@@ -222,6 +222,7 @@ describe("AcademicValidator", function () {
     expect(await validator.getCertificateIssuer(student.address, "cid-2")).to.equal(
       (await ethers.getSigners())[0].address
     );
+    expect(await validator.getCertificateIndex(student.address, "cid-2")).to.equal(1);
     await expect(validator.getCertificateById(student.address, "missing")).to.be.revertedWith(
       "Certificate is not issued"
     );
