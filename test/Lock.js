@@ -66,7 +66,7 @@ describe("AcademicValidator", function () {
   });
 
   it("rejects incomplete certificate data", async function () {
-    const { validator, student } = await deployValidator();
+    const { validator, student, outsider } = await deployValidator();
 
     await expect(
       validator.issueCertificate(ethers.constants.AddressZero, "Ada", "CS", "cid")
@@ -227,7 +227,7 @@ describe("AcademicValidator", function () {
   });
 
   it("paginates certificate history with bounded page sizes", async function () {
-    const { validator, student } = await deployValidator();
+    const { validator, student, outsider } = await deployValidator();
     await validator.issueCertificate(student.address, "Ada", "CS", "cid-1");
     await validator.issueCertificate(student.address, "Ada", "Math", "cid-2");
     await validator.issueCertificate(student.address, "Ada", "Physics", "cid-3");
@@ -242,6 +242,11 @@ describe("AcademicValidator", function () {
     );
     const finalPage = await validator.getCertificatesPage(student.address, 2, 2);
     expect(finalPage.map((certificate) => certificate.ipfsCID)).to.deep.equal(["cid-3"]);
+    expect(await validator.getCertificatePageCount(student.address, 2)).to.equal(2);
+    expect(await validator.getCertificatePageCount(outsider.address, 2)).to.equal(0);
+    await expect(validator.getCertificatePageCount(student.address, 0)).to.be.revertedWith(
+      "Page size must be between 1 and 100"
+    );
   });
 
   it("rotates institution authority safely", async function () {

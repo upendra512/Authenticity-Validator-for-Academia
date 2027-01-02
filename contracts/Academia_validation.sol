@@ -265,6 +265,16 @@ contract AcademicValidator {
         }
     }
 
+    function getCertificatePageCount(address student, uint256 pageSize)
+        external
+        view
+        returns (uint256)
+    {
+        require(pageSize > 0 && pageSize <= 100, "Page size must be between 1 and 100");
+        uint256 count = certificates[student].length;
+        return count == 0 ? 0 : ((count - 1) / pageSize) + 1;
+    }
+
     function isCertificateIssued(address student, string calldata ipfsCID)
         external
         view
