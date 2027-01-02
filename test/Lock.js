@@ -240,6 +240,8 @@ describe("AcademicValidator", function () {
     await expect(validator.getCertificatesPage(student.address, 4, 1)).to.be.revertedWith(
       "Page offset out of bounds"
     );
+    const finalPage = await validator.getCertificatesPage(student.address, 2, 2);
+    expect(finalPage.map((certificate) => certificate.ipfsCID)).to.deep.equal(["cid-3"]);
   });
 
   it("rotates institution authority safely", async function () {
