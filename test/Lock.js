@@ -196,6 +196,11 @@ describe("AcademicValidator", function () {
     expect(audit.revoked).to.equal(true);
     expect(audit.revocationTime).to.be.gt(0);
     expect(audit.revoker).to.equal(institution.address);
+    const timeline = await validator.getCertificateTimeline(student.address, "bafy-proof");
+    expect(timeline.issuedAt).to.be.gt(0);
+    expect(timeline.revokedAtTimestamp).to.equal(audit.revocationTime);
+    expect(timeline.issuer).to.equal(institution.address);
+    expect(timeline.revoked).to.equal(true);
     await expect(validator.getCertificateAudit(student.address, "missing")).to.be.revertedWith(
       "Certificate is not issued"
     );
