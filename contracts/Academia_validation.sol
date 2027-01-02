@@ -142,6 +142,10 @@ contract AcademicValidator {
         );
     }
 
+    function hasActiveCertificates(address student) external view returns (bool) {
+        return activeCertificateCount[student] != 0;
+    }
+
     function getInstitutionCertificateSummary()
         external
         view

@@ -183,6 +183,7 @@ describe("AcademicValidator", function () {
     expect(summary.total).to.equal(1);
     expect(summary.active).to.equal(0);
     expect(summary.revoked).to.equal(1);
+    expect(await validator.hasActiveCertificates(student.address)).to.equal(false);
   });
 
   it("returns certificate and revocation evidence in one audit lookup", async function () {
